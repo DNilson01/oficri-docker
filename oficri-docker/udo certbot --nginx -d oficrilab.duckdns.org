@@ -1,0 +1,19 @@
+[0;1;32m●[0m nginx.service - A high performance web server and a reverse proxy server
+     Loaded: loaded (]8;;file://oficrilab/usr/lib/systemd/system/nginx.service/usr/lib/systemd/system/nginx.service]8;;; [0;1;32menabled[0m; preset: [0;1;32menabled[0m)
+     Active: [0;1;32mactive (running)[0m since Sat 2026-02-07 10:10:22 EST; 12s ago
+       Docs: ]8;;man:nginx(8)man:nginx(8)]8;;
+    Process: 165200 ExecStartPre=/usr/sbin/nginx -t -q -g daemon on; master_process on; (code=exited, status=0/SUCCESS)
+    Process: 165207 ExecStart=/usr/sbin/nginx -g daemon on; master_process on; (code=exited, status=0/SUCCESS)
+   Main PID: 165208 (nginx)
+      Tasks: 5 (limit: 7030)
+     Memory: 3.8M (peak: 4.4M)
+        CPU: 13ms
+     CGroup: /system.slice/nginx.service
+             ├─[0;38;5;245m165208 "nginx: master process /usr/sbin/nginx -g daemon on; master_process on;"[0m
+             ├─[0;38;5;245m165209 "nginx: worker process"[0m
+             ├─[0;38;5;245m165210 "nginx: worker process"[0m
+             ├─[0;38;5;245m165211 "nginx: worker process"[0m
+             └─[0;38;5;245m165213 "nginx: worker process"[0m
+
+Feb 07 10:10:22 oficrilab systemd[1]: Starting nginx.service - A high performance web server and a reverse proxy server...
+Feb 07 10:10:22 oficrilab systemd[1]: Started nginx.service - A high performance web server and a reverse proxy server.

@@ -1,0 +1,103 @@
+version: '3.8'
+
+services:
+  # Base de Datos
+  mysql:
+    image: mysql:8.0
+    container_name: mysql_database
+    command: --max_allowed_packet=64M
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: 2026
+      MYSQL_DATABASE: login
+      MYSQL_USER: dosaje
+      MYSQL_PASSWORD: admin
+    ports:
+      - "3307:3306"
+    networks:
+      spring-network:
+        aliases:
+          - mysql_database
+    volumes:
+      - mysql-volume:/var/lib/mysql
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Backend (Spring Boot)
+  backend:
+    build:
+      context: ./sistema_web
+      dockerfile: Dockerfile
+    container_name: spring-boot-container
+    restart: always 
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql_database:3306/login?allowPublicKeyRetrieval=true&useSSL=false
+      - SPRING_DATASOURCE_USERNAME=dosaje
+      - SPRING_DATASOURCE_PASSWORD=admin
+    networks:
+      spring-network:
+        aliases:
+          - backend-service
+    depends_on:
+      - onlyoffice
+      - mysql
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Frontend (Angular)
+  frontend:
+    build:
+      context: ./angular-docker
+      dockerfile: Dockerfile
+    container_name: angular-container
+    restart: always 
+    ports:
+      - "4200:80"
+    networks:
+      - spring-network
+    depends_on:
+      - backend
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # OnlyOffice
+  onlyoffice:
+    image: onlyoffice/documentserver:latest
+    container_name: onlyoffice_server
+    privileged: true
+    restart: always
+    ports:
+      - "9000:80"
+    networks:
+      spring-network:
+        aliases:
+          - onlyoffice-service
+    environment:
+      - JWT_ENABLED=true
+      - JWT_SECRET=aCm6COwjjJhSayYMnqua8iBPKtvSGBHd
+      - JWT_HEADER=Authorization
+      - JWT_IN_BODY=true
+      - USE_UNAUTHORIZED_STORAGE=true
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  spring-network:
+    driver: bridge
+
+volumes:
+  mysql-volume:

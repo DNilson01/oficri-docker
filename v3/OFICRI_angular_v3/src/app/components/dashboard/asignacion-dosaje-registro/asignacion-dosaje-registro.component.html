@@ -1,0 +1,221 @@
+  <div class="container-fluid p-0 d-flex flex-column" style="margin: -1.5rem; width: calc(100% + 3rem); height: calc(100vh - 80px); overflow: hidden;">
+    <div class="row g-0 flex-grow-1 h-100">
+      
+      <aside class="col-lg-4 col-md-5 bg-white border-end d-flex flex-column shadow-lg position-relative h-100" style="z-index: 10;">
+        <div class="p-3 border-bottom bg-light d-flex justify-content-between align-items-center flex-shrink-0">
+          <h6 class="mb-0 fw-bold text-primary text-uppercase tracking-wider">
+            <i class="bi bi-pencil-square me-2"></i>
+            {{ editMode ? 'Actualizar Registro' : 'Nueva Asignación' }}
+          </h6>
+          <button (click)="cancelar()" class="btn-close scale-75 shadow-none border-0"></button>
+        </div>
+
+        <div class="p-4 overflow-y-auto h-100">
+          <form [formGroup]="asignacionForm" (ngSubmit)="onSubmit()" novalidate>
+            <div class="mb-4">
+              <h6 class="text-secondary fw-bold border-bottom pb-2 mb-3 text-uppercase small">
+                <i class="bi bi-link-45deg me-2"></i>Referencias
+              </h6>
+              <div class="mb-3">
+                <label class="form-label small fw-bold text-secondary">ÁREA DESTINO</label>
+                <input type="text" class="form-control bg-light fw-bold" formControlName="area" readonly>
+              </div>
+              <div class="mb-3">
+                <label class="form-label small fw-bold text-secondary">DOCUMENTO BASE</label>
+                <div class="input-group shadow-sm">
+                  <input type="text" class="form-control text-primary fw-bold" [value]="documentoSeleccionadoOficio" placeholder="Buscar..." readonly>
+                  <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#documentoModal" [disabled]="!puedeSeleccionarEntidades()">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <h6 class="text-secondary fw-bold border-bottom pb-2 mb-3 text-uppercase small">
+                <i class="bi bi-person-badge me-2"></i>Responsable Asignado
+              </h6>
+              <div class="input-group shadow-sm">
+                <span class="input-group-text bg-white"><i class="bi bi-person-circle text-primary"></i></span>
+                <input type="text" class="form-control fw-bold text-primary" [value]="empleadoSeleccionadoNombre" placeholder="Asignar perito..." readonly>
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#empleadoModal" [disabled]="!puedeSeleccionarEntidades()">
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <h6 class="text-secondary fw-bold border-bottom pb-2 mb-3 text-uppercase small">
+                <i class="bi bi-funnel me-2"></i>Laboratorio
+              </h6>
+              <div class="card bg-light border-0 p-3 mb-3" 
+                [ngClass]="{'opacity-75': !puedeEditarResultadoCuantitativo()}">
+                <label class="form-label small fw-bold mb-1" 
+                      [ngClass]="puedeEditarResultadoCuantitativo() ? 'text-primary' : 'text-secondary'">
+                    VALOR CUANTITATIVO 
+                    <i *ngIf="!puedeEditarResultadoCuantitativo()" class="bi bi-lock-fill ms-1"></i>
+                </label>
+                
+                <div class="input-group">
+                    <input type="number" 
+                          class="form-control form-control-lg border-0 fw-bold shadow-none" 
+                          [ngClass]="puedeEditarResultadoCuantitativo() ? 'bg-white' : 'bg-secondary-subtle text-muted'"
+                          formControlName="cualitativo" 
+                          placeholder="0.00" 
+                          step="0.01">
+                    <span class="input-group-text border-0 fw-bold" 
+                          [ngClass]="puedeEditarResultadoCuantitativo() ? 'bg-white text-primary' : 'bg-secondary-subtle text-secondary'">
+                        G/L
+                    </span>
+                </div>
+</div>
+              <div class="row g-2" *ngIf="puedeEditarEstadoCampo()">
+                <div class="col-6">
+                  <button type="button" class="btn w-100 fw-bold small text-uppercase py-2 shadow-sm"
+                          [ngClass]="asignacionForm.get('estado')?.value === 'EN_PROCESO' ? 'btn-warning text-white' : 'btn-outline-light text-secondary border'"
+                          (click)="asignacionForm.patchValue({ estado: 'EN_PROCESO' })">
+                    <i class="bi bi-clock-history me-1"></i> Proceso
+                  </button>
+                </div>
+                <div class="col-6">
+                  <button type="button" class="btn w-100 fw-bold small text-uppercase py-2 shadow-sm"
+                          [ngClass]="asignacionForm.get('estado')?.value === 'COMPLETADO' ? 'btn-success text-white' : 'btn-outline-light text-secondary border'"
+                          (click)="asignacionForm.patchValue({ estado: 'COMPLETADO' })">
+                    <i class="bi bi-check-circle-fill me-1"></i> Listo
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-grid gap-2 pt-3 border-top pb-5 mb-5">
+              <button type="submit" class="btn btn-primary btn-lg shadow-sm" [disabled]="asignacionForm.invalid || cargandoVisor">
+  <span *ngIf="cargandoVisor" class="spinner-border spinner-border-sm me-2"></span>
+  <i *ngIf="!cargandoVisor" class="bi bi-cloud-arrow-up-fill me-2"></i> 
+  {{ editMode ? 'Actualizar' : 'Confirmar' }} Registro
+</button>
+              <button type="button" class="btn btn-outline-secondary" (click)="cancelar()">Cancelar</button>
+            </div>
+          </form>
+        </div>
+      </aside>
+
+      <main class="col-lg-8 col-md-7 h-100 bg-secondary-subtle d-flex flex-column position-relative">
+        <div class="bg-dark text-white p-2 d-flex justify-content-between align-items-center flex-shrink-0">
+          <div class="small fw-bold"><i class="bi bi-eye me-2 text-info"></i>Vista Previa</div>
+          <span class="badge bg-info text-dark" *ngIf="documentoSeleccionadoOficio">{{ documentoSeleccionadoOficio }}</span>
+        </div>
+        <div class="flex-grow-1 bg-light d-flex align-items-center justify-content-center">
+          <div id="visor-dosaje" class="w-100 h-100"></div>
+          <div *ngIf="!hayDocumentoCargado" class="text-center text-muted">
+            <i class="bi bi-file-earmark-lock display-1 opacity-25 d-block mb-3"></i>
+            <h6 class="fw-bold text-uppercase tracking-widest">En espera de documento...</h6>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal fade" id="documentoModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="modal-header bg-primary text-white py-2">
+          <h5 class="modal-title fs-6 fw-bold text-uppercase"><i class="bi bi-search me-2"></i>Buscar Informe</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body bg-light p-4">
+          <div class="input-group mb-3 shadow-sm">
+            <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+            <input type="text" class="form-control" placeholder="Buscar por DNI, nombre o número..." [(ngModel)]="terminoBusqueda" (input)="filtrarDocumentos()">
+          </div>
+          
+          <div class="card border-0 shadow-sm overflow-hidden mb-3">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0 small">
+                <thead class="bg-white text-secondary text-uppercase fw-bold border-bottom">
+                  <tr>
+                    <th class="ps-3">Involucrado</th>
+                    <th>DNI</th>
+                    <th>N° Oficio</th>
+                    <th class="text-center">Acción</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let doc of documentosPaginados">
+                    <td class="ps-3 fw-bold">{{ doc.nombresyapellidos }}</td>
+                    <td class="text-muted">{{ doc.dni }}</td>
+                    <td class="text-primary fw-bold">{{ doc.nombreOficio }}</td>
+                    <td class="text-center">
+                      <button *ngIf="!isDocumentoAsignado(doc.id!)" class="btn btn-sm btn-outline-primary rounded-pill px-3" (click)="seleccionarDocumento(doc)" data-bs-dismiss="modal">Seleccionar</button>
+                      <span *ngIf="isDocumentoAsignado(doc.id!)" class="badge bg-warning-subtle text-warning border px-2 py-1">ASIGNADO</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <nav class="d-flex flex-column align-items-center gap-2 mt-3">
+            <small class="text-muted fw-bold">Página {{ currentPage }} de {{ totalPages }}</small>
+            <ul class="pagination pagination-sm mb-0">
+              <li class="page-item" [class.disabled]="currentPage === 1">
+                <button class="page-link shadow-none" (click)="cambiarPagina(-1)"><i class="bi bi-chevron-left"></i></button>
+              </li>
+              <li class="page-item" [class.disabled]="currentPage === totalPages">
+                <button class="page-link shadow-none" (click)="cambiarPagina(1)"><i class="bi bi-chevron-right"></i></button>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="empleadoModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="modal-header bg-primary text-white py-2">
+          <h5 class="modal-title fs-6 fw-bold text-uppercase"><i class="bi bi-person-check me-2"></i>Asignar Perito</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body bg-light p-4">
+          <div class="input-group mb-3 shadow-sm">
+            <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+            <input type="text" class="form-control" placeholder="Buscar perito por nombre o apellido..." [(ngModel)]="terminoBusquedaEmpleado" (input)="filtrarEmpleados()">
+          </div>
+
+          <div class="card border-0 shadow-sm overflow-hidden mb-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0 small">
+                <thead class="bg-white text-secondary text-uppercase fw-bold border-bottom">
+                  <tr>
+                    <th class="ps-3">Especialista / Perito</th>
+                    <th>Cargo / Grado</th>
+                    <th class="text-center">Acción</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let emp of empleadosFiltrados">
+                    <td class="ps-3 fw-bold text-dark text-uppercase">
+                      <i class="bi bi-person-circle me-2 text-primary opacity-50"></i>
+                      {{ emp.nombre }} {{ emp.apellido }}
+                    </td>
+                    <td class="text-muted text-uppercase small">{{ emp.cargo || 'Perito' }}</td>
+                    <td class="text-center">
+                      <button class="btn btn-sm btn-outline-primary rounded-pill px-4 fw-bold" (click)="seleccionarEmpleado(emp)" data-bs-dismiss="modal">
+                        Seleccionar
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          
+          <div *ngIf="empleadosFiltrados.length === 0" class="text-center py-4">
+            <i class="bi bi-person-x display-6 text-muted opacity-25"></i>
+            <p class="text-muted small mt-2">No se encontraron peritos disponibles.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>

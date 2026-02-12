@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Dosaje y Toxicologia</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" href="assets/img/logo_icono.png">
+<!--<script src="http://localhost:8081/web-apps/apps/api/documents/api.js"></script> -->
+<script src="http://localhost:9000/web-apps/apps/api/documents/api.js"></script>
+  <script>
+    if (typeof global === 'undefined') {
+      var global = window;
+    }
+  </script>
+
+  <!-- Estilos personalizados para cards (opcional) -->
+  <style>
+    .card {
+      border: 1px solid rgba(0,0,0,0.125) !important;
+      border-radius: 1rem !important;
+      box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075) !important;
+      transition: transform 0.2s, box-shadow 0.2s !important;
+    }
+    .card:hover {
+      transform: translateY(-2px) !important;
+      box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15) !important;
+    }
+    .card-header {
+      border-radius: calc(1rem - 1px) calc(1rem - 1px) 0 0 !important;
+    }
+  </style>
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>
